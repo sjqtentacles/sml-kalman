@@ -106,8 +106,12 @@ struct
         val pred = M.sub (M.mul (phiT, theta), 0, 0)
         val err = y - pred
         val theta' = M.add (theta, M.scale err k)
-        val p' = M.scale (1.0 / lambda)
-                   (joseph (p, k, phiT, M.fromRows [[lambda]]))
+        (* `joseph` for a single regressor, by rank-one updates in O(n^2) *)
+        val a = M.sub' (p, M.mul (k, M.mul (phiT, p)))    (* (I - k phi^T) p *)
+        val kT = M.transpose k
+        val j = M.add (M.sub' (a, M.mul (M.mul (a, phi), kT)),
+                       M.scale lambda (M.mul (k, kT)))
+        val p' = M.scale (0.5 / lambda) (M.add (j, M.transpose j))
       in { theta = theta', p = p' } end
 
     fun coeffs ({ theta, ... } : estimator) =

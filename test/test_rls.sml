@@ -56,6 +56,14 @@ struct
       val () = checkVec 1E~9 "line: P = inverse of the normal matrix"
                  ([6.0 / 105.0, ~21.0 / 105.0, ~21.0 / 105.0, 91.0 / 105.0],
                   List.concat (M.toRows (#p wide)))
+
+      (* P^-1 <- lambda P^-1 + phi phi^T: from P = I, lambda = 1/2, phi = (1, 2)
+         that is [[3/2, 2], [2, 9/2]] *)
+      val () = Harness.section "rls: covariance with forgetting"
+      val forget = K.RLS.update 0.5 (K.RLS.init 2 1.0) { phi = K.colVec [1.0, 2.0], y = 1.0 }
+      val () = checkVec 1E~12 "P = [[18/11, -8/11], [-8/11, 6/11]]"
+                 ([18.0 / 11.0, ~8.0 / 11.0, ~8.0 / 11.0, 6.0 / 11.0],
+                  List.concat (M.toRows (#p forget)))
     in
       ()
     end

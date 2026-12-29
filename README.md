@@ -12,7 +12,7 @@ and **deterministic**, byte-identically under both
 
 ## Status
 
-- 30 assertions, green on MLton and Poly/ML.
+- 31 assertions, green on MLton and Poly/ML.
 - Basis-library + vendored `sml-matrix` only (Layout B), so the repo builds
   standalone. Real-arithmetic heavy => CI Variant B (Poly/ML 5.9.1 from source).
 - Vendors `sml-matrix` byte-identically under

@@ -60,6 +60,19 @@ struct
       val predState = K.predict model u final
       val () = checkApproxTol 1E~9 "x_pred = pos + vel*dt"
                  (estPos + estVel * dt, M.sub (#x predState, 0, 0))
+
+      (* With an uninformative prior and R = 1 the covariance after 4 steps is
+         that of a line fitted to 4 points, read at the last one. *)
+      val () = Harness.section "tracking: covariance from a very diffuse prior"
+      fun go4 (k, st) =
+        if k > 4 then st
+        else go4 (k + 1, K.step model { u = u, z = K.colVec [truePos (real k)] } st)
+      val wide = go4 (1, { x = K.colVec [0.0, 0.0]
+                         , p = M.fromRows [[1.0E15, 0.0], [0.0, 1.0E15]] })
+      val () = checkVec 1E~9 "P = [[0.7, 0.3], [0.3, 0.2]]"
+                 ([0.7, 0.3, 0.3, 0.2], List.concat (M.toRows (#p wide)))
+      val () = Harness.check "P is exactly symmetric"
+                 (Real.== (M.sub (#p wide, 0, 1), M.sub (#p wide, 1, 0)))
     in
       ()
     end

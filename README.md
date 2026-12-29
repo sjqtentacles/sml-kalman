@@ -12,7 +12,7 @@ and **deterministic**, byte-identically under both
 
 ## Status
 
-- 14 assertions, green on MLton and Poly/ML.
+- 30 assertions, green on MLton and Poly/ML.
 - Basis-library + vendored `sml-matrix` only (Layout B), so the repo builds
   standalone. Real-arithmetic heavy => CI Variant B (Poly/ML 5.9.1 from source).
 - Vendors `sml-matrix` byte-identically under
@@ -103,7 +103,9 @@ structure RLS :
   vector when there is no input.
 - `update` computes the innovation `y = z - H x`, the innovation covariance
   `S = H P H^T + R`, the Kalman gain `K = P H^T S^-1`, then
-  `x <- x + K y`, `P <- (I - K H) P`.
+  `x <- x + K y`, `P <- (I - K H) P (I - K H)^T + K R K^T` (the Joseph form of
+  `(I - K H) P`, stable for diffuse priors). `S` must be symmetric positive
+  definite, in any units; otherwise `Matrix.Singular` is raised.
 - `RLS.init n delta` starts at zero coefficients with `P = delta * I`; a large
   `delta` is a diffuse (weak) prior. `update lambda` folds in one
   (regressor, response) pair with forgetting factor `lambda` (use `1.0` for

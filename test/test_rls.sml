@@ -45,6 +45,25 @@ struct
       val pred = dot (phiNew, c2)
       val () = checkApproxTol 1E~4 "prediction matches true model"
                  (dot (phiNew, thetaTrue), pred)
+
+      val () = Harness.section "rls: very diffuse prior does not collapse"
+      val one = feed (K.RLS.init 1 1.0E16)
+                  (List.map (fn y => ([1.0], y)) [4.8, 5.2, 4.9, 5.1])
+      val () = checkVec 1E~9 "theta = mean" ([5.0], K.RLS.coeffs one)
+      val () = checkVec 1E~9 "p = 1/4" ([0.25], List.concat (M.toRows (#p one)))
+      (* P -> (sum phi phi^T)^-1 = [[91, 21], [21, 6]]^-1 *)
+      val wide = feed (K.RLS.init 2 1.0E15) linePts
+      val () = checkVec 1E~9 "line: P = inverse of the normal matrix"
+                 ([6.0 / 105.0, ~21.0 / 105.0, ~21.0 / 105.0, 91.0 / 105.0],
+                  List.concat (M.toRows (#p wide)))
+
+      (* P^-1 <- lambda P^-1 + phi phi^T: from P = I, lambda = 1/2, phi = (1, 2)
+         that is [[3/2, 2], [2, 9/2]] *)
+      val () = Harness.section "rls: covariance with forgetting"
+      val forget = K.RLS.update 0.5 (K.RLS.init 2 1.0) { phi = K.colVec [1.0, 2.0], y = 1.0 }
+      val () = checkVec 1E~12 "P = [[18/11, -8/11], [-8/11, 6/11]]"
+                 ([18.0 / 11.0, ~8.0 / 11.0, ~8.0 / 11.0, 6.0 / 11.0],
+                  List.concat (M.toRows (#p forget)))
     in
       ()
     end
